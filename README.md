@@ -7,4 +7,4 @@ The villain is not a model or a video. He is sculpted from distance fields and r
 - Edit the words in `index.html`, the look in `style.css`, the behaviour in `main.js`.
 - New public repositories appear in the ledger on their own.
 
-Fonts: Grenze and Grenze Gotisch, under the SIL Open Font License (`fonts/OFL.txt`).
+Fonts: Grenze, Grenze Gotisch, Reggae One and Yuji Boku, under the SIL Open Font License (`fonts/OFL.txt`).

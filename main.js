@@ -14,10 +14,10 @@ let holding = false, burstUntil = 0, redraw = () => {};
 if (!beast) canvas.hidden = true;
 else {
   const s = { x: 0, y: 0, rage: 0, zoom: 0, flash: 0, blink: 1, time: 3, scale: 5.9, ox: 0, oy: 0 };
-  let gx = 0, gy = 0, moved = -1e9, quality = .8, last = 0, slow = 0, fast = 0, nextBlink = 4, nextBolt = 7, charged = false, queued = false;
+  let gx = 0, gy = 0, moved = -1e9, quality = 1, last = 0, slow = 0, fast = 0, nextBlink = 4, charged = false, queued = false;
   const resize = () => {
     const w = innerWidth, h = innerHeight;
-    const q = Math.min(quality, Math.sqrt(1.1e6 / (w * h)));
+    const q = Math.min(quality, Math.sqrt(1.5e6 / (w * h)));
     beast.size(w * q, h * q);
     queue();
   };
@@ -49,21 +49,20 @@ else {
     wake.style.setProperty('--rage', s.rage);
     document.body.classList.toggle('awake', s.rage > .55);
 
-    const wide = innerWidth / H;
-    const base = Math.max(6.1, 3.7 / wide);
+    const wide = innerWidth / H, side = clamp((wide - 1.05) / .5, 0, 1);   // off-centre only when there is room
     if (foot) {
       const k = clamp((y - (end - H)) / H, 0, 1);
-      s.zoom = 2.2 + k * 1.1 + s.rage * .3;
-      s.scale = Math.max(4.1, 3.1 / wide); s.oy = .62; s.ox = 0;
+      s.zoom = 2 + k + s.rage * .3;
+      s.scale = Math.max(3.9, 2.5 / wide); s.ox = 0; s.oy = 1.0;
     } else {
-      s.zoom = clamp(y / H, 0, 1) * 1.3 + s.rage * s.rage * 1.25;
-      s.scale = base; s.oy = (base - 6.1) * .16 + .14 - s.rage * .12; s.ox = 0;
+      s.zoom = 1 + clamp(y / H, 0, 1) * .9 + s.rage * s.rage * .7;
+      s.scale = Math.max(4.5, 2.95 / wide);
+      s.ox = side * 1.15; s.oy = .12 + (1 - side) * (s.scale - 4.5) * .30;
     }
     if (!calm) {
       if (s.rage > .3) { const j = s.rage * .022; s.ox += (Math.random() - .5) * j; s.oy += (Math.random() - .5) * j; }
       if (s.rage >= 1 && !charged) { charged = true; s.flash = 1; }
       if (s.rage < .5) charged = false;
-      if (t > nextBolt) { s.flash = .55; nextBolt = t + 9 + Math.random() * 9; }
       s.flash *= Math.exp(-dt * 5);
       if (t > nextBlink + .22) nextBlink = t + 3 + Math.random() * 5;
       s.blink = t > nextBlink ? Math.max(.06, Math.abs((t - nextBlink) / .11 - 1)) : 1;
@@ -162,7 +161,9 @@ function interrogate(i) {
     verdict.className = 'verdict' + (crimes.length ? '' : ' clean');
     const list = el('ul');
     crimes.forEach((c) => list.append(el('li', c)));
-    verdict.replaceChildren(el('h3', crimes.length ? 'Guilty' : 'Spared'), crimes.length ? list : el('p', 'Every declaration is there. This one may go.'));
+    const stamp = el('p', crimes.length ? '有罪' : '無罪', 'stamp');
+    stamp.lang = 'ja'; stamp.setAttribute('aria-hidden', 'true');
+    verdict.replaceChildren(stamp, el('h3', crimes.length ? 'Guilty' : 'Spared'), crimes.length ? list : el('p', 'Every declaration is there. This one may go.'));
   };
   if (calm) return judge();
   const h = pack.offsetHeight, t0 = performance.now(), dur = 1500;
