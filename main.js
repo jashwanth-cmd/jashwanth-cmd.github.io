@@ -62,7 +62,7 @@ else {
     if (!onstage) return;                  // hidden behind a section: rest the GPU
 
     // sustained dropped frames: trade a little sharpness. Long gaps are a throttled tab, not a slow GPU.
-    if (gap > 24 && gap < 90) { if (++slow > 24 && quality > .75) { best = quality; quality = Math.max(.75, quality * .85); slow = 0; calmFor = 0; drops++; return resize(); } }
+    if (gap > 24 && gap < 90) { if (++slow > 24 && quality > .75) { best = Math.max(best, quality); quality = Math.max(.75, quality * .85); slow = 0; calmFor = 0; drops++; return resize(); } }
     else if (gap <= 24) {
       slow = Math.max(0, slow - .25);
       // a passing hiccup: after 5 smooth seconds, step back up (but stop trying if it keeps failing)
