@@ -1,7 +1,7 @@
 // A crew of cursors builds the page in front of you: each one draws a selection box
 // around a block, types or reveals what goes inside, and moves on as you scroll.
 // They are theatre, named after the tools that really made this site and MetrologyAI.
-const NAMES = ['React', 'Python', 'WebGL', 'TypeScript', 'Gemini', 'CSS', 'FastAPI', 'OpenCV', 'JavaScript', 'SQLAlchemy', 'HTML', 'Docker', 'ReportLab', 'GitHub'];
+const NAMES = ['React', 'Python', 'TypeScript', 'Gemini', 'CSS', 'FastAPI', 'OpenCV', 'JavaScript', 'SQLAlchemy', 'HTML', 'Docker', 'ReportLab', 'GitHub'];
 const INKS = [['#fff', '#000'], ['#000', '#fff'], ['#c8c8c8', '#000'], ['#4a4a4a', '#fff']];
 const rand = (a, b) => a + Math.random() * (b - a);
 
@@ -19,7 +19,7 @@ export function hire({ special }) {
     e.lastChild.textContent = name; layer.append(e);
     return { e, x: rand(.1, .9) * innerWidth, y: rand(.15, .8) * innerHeight, vx: 0, vy: 0, tx: 0, ty: 0, next: 0, job: null };
   };
-  const agents = NAMES.slice(0, innerWidth < 700 ? 8 : 14).map(make);
+  const agents = NAMES.slice(0, innerWidth < 700 ? 8 : 13).map(make);
 
   // the visitor joins the crew
   let you = null;
@@ -76,7 +76,7 @@ export function hire({ special }) {
       a.x = a.tx = L + W * k; a.y = a.ty = T + H * k; a.vx = a.vy = 0;
       if (t > 420 && (!j.sp?.wait?.() || t > 9000)) {
         j.phase = 2; j.t = now;
-        if (j.sp) j.dur = j.el.dataset.b === 'skull' ? 1700 : 800;
+        if (j.sp) j.dur = 1000;
         else if (j.el.dataset.b === 'box') { j.dur = 420; j.el.classList.add('built'); }
         else { type(j); j.el.classList.add('typing'); }
       }

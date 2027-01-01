@@ -1,4 +1,3 @@
-import { unveil } from './skull.js';
 import { hire } from './crew.js';
 
 const $ = (id) => document.getElementById(id);
@@ -6,106 +5,46 @@ const root = document.documentElement;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-/* ---------- the skull ---------- */
-const canvas = $('skull');
-const jewel = unveil(canvas);
-const light = $('light');
-let lit = false, onstage = true, redraw = () => {};
+/* ---------- the name: a light crosses the letters, and the floor mirrors them ---------- */
+const name = $('name'), title = name.firstChild, light = $('light');
 const special = {};
-root.classList.add(jewel ? 'gl' : 'nogl');
+let lit = false;
 
-if (!jewel) canvas.hidden = true;
-else {
-  const s = { x: 0, y: 0, glory: 0, zoom: 0, time: 3, scale: 3.55, elev: .1, turn: -.2, nod: 0, bob: 0, ox: 0, oy: 0, rise: 9, title: [0, 1, 0] };
-  let gx = 0, gy = 0, moved = -1e9, quality = Math.min(2, Math.max(1, devicePixelRatio || 1)), last = 0, slow = 0, queued = false;
-  const resize = () => {
-    const w = innerWidth, h = innerHeight, q = Math.min(quality, Math.sqrt(2.4e6 / (w * h)));
-    jewel.size(w * q, h * q);
-    paint();
-    if (shown) jewel.draw(shown);          // resizing wipes the canvas: redraw at once, or it blinks
-    queue();
+if (root.classList.contains('live')) {
+  const text = title.firstChild, range = document.createRange();
+  let shown = -1;
+  // clip the two children, never the block itself: a fully clipped block counts as off screen and would not be built
+  const clip = (v) => { for (const c of name.children) c.style.clipPath = v; };
+  special.word = (p) => {                    // one letter at a time
+    const n = Math.round(p * text.length);
+    if (n === shown) return;
+    shown = n;
+    if (n === text.length) return clip('');
+    const box = name.getBoundingClientRect();
+    range.setStart(text, 0); range.setEnd(text, n);
+    const edge = n ? range.getBoundingClientRect().right - box.left : 0;
+    clip(`inset(-10% ${box.width - edge}px -10% -10%)`);
   };
-  // letter the title onto a canvas, exactly where the page lays it out
-  const word = $('word'), sheet = document.createElement('canvas'), pen = sheet.getContext('2d');
-  let best = 0, calmFor = 0, drops = 0, shown = null, letters = 99, band = [1, 0];
-  const paint = () => {
-    const W = innerWidth, H = innerHeight, q = Math.min(1, 2048 / Math.max(W, H)), cs = getComputedStyle(word);
-    const r = word.getBoundingClientRect(), size = parseFloat(cs.fontSize), text = word.textContent.toUpperCase();
-    sheet.width = W * q; sheet.height = H * q;
-    pen.fillStyle = '#000'; pen.fillRect(0, 0, sheet.width, sheet.height);
-    pen.fillStyle = '#fff'; pen.font = `${size * q}px Anton, Impact, sans-serif`; pen.textBaseline = 'alphabetic';
-    const m = pen.measureText(text), x = (W * q - m.width) / 2, top = r.top + scrollY, base = (top + r.height / 2) * q + m.actualBoundingBoxAscent / 2;
-    pen.fillText(text.slice(0, letters), x, base);
-    band = [1 - (base - m.actualBoundingBoxAscent * .55) / sheet.height, 1 - (base + m.actualBoundingBoxAscent * .12) / sheet.height];
-    jewel.title(sheet);
-  };
-  document.fonts.load('40px Anton').then(() => { paint(); queue(); });
-  if (root.classList.contains('live')) {
-    letters = 0; s.rise = -1;
-    special.word = (p) => { const n = Math.round(p * 9); if (n !== letters) { letters = n; paint(); queue(); } };
-    special.skull = (p) => { s.rise = p >= 1 ? 9 : p * 3; queue(); };
-    special.skull.wait = () => !jewel.loaded && !canvas.hidden;      // the skull has to arrive before it can be built
-  }
+  special.word(0);
+}
+if (!calm) {
+  let gx = .3, gy = .3, x = -.3, y = .4, moved = -1e9, last = 0, raf = 0, seen = true;
   addEventListener('pointermove', (e) => {
-    gx = clamp(e.clientX / innerWidth * 2 - 1, -1, 1);
-    gy = clamp(1 - e.clientY / innerHeight * 2, -1, 1);
+    const r = title.getBoundingClientRect();
+    gx = clamp((e.clientX - r.left) / r.width, -.1, 1.1); gy = clamp((e.clientY - r.top) / r.height, -.3, 1.3);
     moved = performance.now();
   }, { passive: true });
-
   const frame = (now) => {
-    queued = false;
-    const gap = now - last, dt = Math.min(.05, gap / 1000 || .016);
-    last = now;
-    const H = innerHeight, y = scrollY, end = root.scrollHeight - H;
-    const top = y < H, foot = y > end - H;
-    onstage = top || foot;
-    if (!onstage) return;                  // hidden behind a section: rest the GPU
-
-    // sustained dropped frames: trade a little sharpness. Long gaps are a throttled tab, not a slow GPU.
-    if (gap > 24 && gap < 90) { if (++slow > 24 && quality > .75) { best = Math.max(best, quality); quality = Math.max(.75, quality * .85); slow = 0; calmFor = 0; drops++; return resize(); } }
-    else if (gap <= 24) {
-      slow = Math.max(0, slow - .25);
-      // a passing hiccup: after 5 smooth seconds, step back up (but stop trying if it keeps failing)
-      if (quality < best && drops < 4 && ++calmFor > 300) { quality = best; calmFor = 0; return resize(); }
-    }
-    if (!calm) {
-      s.time += dt;
-      if (now - moved > 4000) { gx = Math.sin(s.time * .35) * .6; gy = Math.sin(s.time * .27) * .3; }
-      const k = 1 - Math.exp(-dt * 3.5);
-      s.x += (gx - s.x) * k; s.y += (gy - s.y) * k;
-      // its gaze follows the cursor, with a slow breath of its own
-      s.turn = -.3 + s.x * .65 + Math.sin(s.time * .4) * .07; s.nod = -s.y * .16 + Math.sin(s.time * .6) * .02;
-      s.bob = Math.sin(s.time * .9) * .035;       // it floats
-    }
-    s.glory = calm ? +lit : clamp(s.glory + (lit ? dt / .9 : -dt / 1.1), 0, 1);
-
-    const wide = innerWidth / H, tall = clamp((1.3 - wide) / .7, 0, 1);
-    s.title = foot ? [2, 1, 0] : [y / H, band[0], band[1]];
-    if (foot) {
-      const k = clamp((y - (end - H)) / H, 0, 1);
-      s.elev = .06; s.zoom = k * .8;
-      s.scale = Math.max(3.05, 2.6 / wide); s.oy = -.22 + tall * .95; s.ox = (1 - tall) * wide * .70;
-    } else {
-      const k = clamp(y / H, 0, 1);
-      s.elev = .10 + k * .25; s.zoom = k * 1.2 + s.glory * .25;
-      s.scale = Math.max(4.15, 3.45 / wide); s.oy = -.50 + tall * 2.10; s.ox = (1 - tall) * wide * .53;
-    }
-    const e = s.glory * s.glory * (3 - 2 * s.glory);
-    jewel.draw(shown = { ...s, glory: e });
-    if (!calm) queue();
+    raf = 0;
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (now - moved > 3000) { gx = .5 + Math.sin(now / 1900) * .55; gy = .35 + Math.sin(now / 2700) * .4; }
+    const k = 1 - Math.exp(-dt * 4);
+    x += (gx - x) * k; y += (gy - y) * k;
+    name.style.setProperty('--x', (x * 100).toFixed(2) + '%');
+    name.style.setProperty('--y', (y * 100).toFixed(2) + '%');
+    if (seen) raf = requestAnimationFrame(frame);
   };
-  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(frame); } };
-  redraw = queue;
-  addEventListener('scroll', queue, { passive: true });
-  addEventListener('resize', resize);
-  canvas.addEventListener('webglcontextlost', () => { canvas.hidden = true; });
-  resize();
-  // once the skull is here, ask the GPU how long a frame really takes and pick a size it can hold
-  jewel.ready.then(() => {
-    const cost = jewel.time({ ...s, rise: 9 });
-    if (cost > 14) { quality = Math.max(.7, Math.min(quality, canvas.width / innerWidth) * Math.sqrt(14 / cost)); resize(); }
-    queue();
-  }).catch(() => { canvas.hidden = true; root.classList.replace('gl', 'nogl'); });
+  new IntersectionObserver((e) => { seen = e[0].isIntersecting; if (seen && !raf) raf = requestAnimationFrame(frame); }).observe(name);
 }
 
 /* ---------- the lights: the whole site turns from black to white, on a low chord ---------- */
@@ -131,13 +70,21 @@ function chord() {
 }
 light.onclick = () => {
   lit = !lit;
-  light.setAttribute('aria-pressed', lit); light.textContent = lit ? 'Lights off' : 'Lights on';
   if (lit) chord();
-  setTimeout(() => {
+  const turn = () => {
+    light.setAttribute('aria-pressed', lit); light.textContent = lit ? 'Lights off' : 'Lights on';
     document.body.classList.toggle('glory', lit);
     document.querySelector('meta[name=theme-color]').content = lit ? '#ffffff' : '#000000';
-  }, jewel && !calm && onstage ? 380 : 0);
-  redraw();
+  };
+  if (calm || !document.startViewTransition) return turn();
+  // the new colour spreads across the page from the switch itself
+  const r = light.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+  const far = Math.hypot(Math.max(x, innerWidth - x), y);
+  root.classList.add('turning');
+  const v = document.startViewTransition(turn);
+  v.ready.then(() => root.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] },
+    { duration: 900, easing: 'cubic-bezier(.6,0,.2,1)', pseudoElement: '::view-transition-new(root)' })).catch(() => {});
+  v.finished.finally(() => root.classList.remove('turning'));
 };
 
 /* ---------- the judgement: demo samples from backend/app/services/ai_engine.py ---------- */
