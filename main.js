@@ -1,4 +1,4 @@
-import { unveil } from './crown.js';
+import { unveil } from './lion.js';
 import { hire } from './crew.js';
 
 const $ = (id) => document.getElementById(id);
@@ -6,8 +6,8 @@ const root = document.documentElement;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-/* ---------- the crown ---------- */
-const canvas = $('crown');
+/* ---------- the lion ---------- */
+const canvas = $('lion');
 const jewel = unveil(canvas);
 const light = $('light');
 let lit = false, onstage = true, redraw = () => {};
@@ -16,16 +16,18 @@ root.classList.add(jewel ? 'gl' : 'nogl');
 
 if (!jewel) canvas.hidden = true;
 else {
-  const s = { x: 0, y: 0, glory: 0, zoom: 0, time: 3, scale: 3.5, elev: .16, spin: .2, ox: 0, oy: 0, rise: 9, title: [0, 1, 0] };
-  let gx = 0, gy = 0, moved = -1e9, quality = Math.min(1.4, Math.max(1.1, devicePixelRatio || 1)), last = 0, slow = 0, queued = false;
+  const s = { x: 0, y: 0, glory: 0, zoom: 0, time: 3, scale: 3.55, elev: .1, turn: -.2, nod: 0, ox: 0, oy: 0, rise: 9, title: [0, 1, 0] };
+  let gx = 0, gy = 0, moved = -1e9, quality = Math.min(2, Math.max(1, devicePixelRatio || 1)), last = 0, slow = 0, queued = false;
   const resize = () => {
-    const w = innerWidth, h = innerHeight, q = Math.min(quality, Math.sqrt(1.15e6 / (w * h)));
+    const w = innerWidth, h = innerHeight, q = Math.min(quality, Math.sqrt(2.4e6 / (w * h)));
     jewel.size(w * q, h * q);
-    paint(); queue();
+    paint();
+    if (shown) jewel.draw(shown);          // resizing wipes the canvas: redraw at once, or it blinks
+    queue();
   };
   // letter the title onto a canvas, exactly where the page lays it out
   const word = $('word'), sheet = document.createElement('canvas'), pen = sheet.getContext('2d');
-  let letters = 99, band = [1, 0];
+  let shown = null, letters = 99, band = [1, 0];
   const paint = () => {
     const W = innerWidth, H = innerHeight, q = Math.min(1, 2048 / Math.max(W, H)), cs = getComputedStyle(word);
     const r = word.getBoundingClientRect(), size = parseFloat(cs.fontSize), text = word.textContent.toUpperCase();
@@ -41,7 +43,8 @@ else {
   if (root.classList.contains('live')) {
     letters = 0; s.rise = -1;
     special.word = (p) => { const n = Math.round(p * 9); if (n !== letters) { letters = n; paint(); queue(); } };
-    special.crown = (p) => { s.rise = p >= 1 ? 9 : -.1 + p * 1.75; queue(); };
+    special.lion = (p) => { s.rise = p >= 1 ? 9 : -.05 + p * 2.85; queue(); };
+    special.lion.wait = () => !jewel.loaded && !canvas.hidden;      // the sculpture has to arrive before it can be built
   }
   addEventListener('pointermove', (e) => {
     gx = clamp(e.clientX / innerWidth * 2 - 1, -1, 1);
@@ -63,10 +66,11 @@ else {
     else if (gap <= 24) slow = Math.max(0, slow - .25);
     if (!calm) {
       s.time += dt;
-      s.spin += dt * (.14 + s.glory * .5);
       if (now - moved > 4000) { gx = Math.sin(s.time * .35) * .6; gy = Math.sin(s.time * .27) * .3; }
       const k = 1 - Math.exp(-dt * 3.5);
       s.x += (gx - s.x) * k; s.y += (gy - s.y) * k;
+      // its gaze follows the cursor, with a slow breath of its own
+      s.turn = -.2 + s.x * .5 + Math.sin(s.time * .4) * .05; s.nod = -s.y * .10 + Math.sin(s.time * .6) * .012;
     }
     s.glory = calm ? +lit : clamp(s.glory + (lit ? dt / .9 : -dt / 1.1), 0, 1);
 
@@ -74,15 +78,15 @@ else {
     s.title = foot ? [2, 1, 0] : [y / H, band[0], band[1]];
     if (foot) {
       const k = clamp((y - (end - H)) / H, 0, 1);
-      s.elev = .20 - k * .215; s.zoom = k * .8;
-      s.scale = Math.max(3.3, 3.0 / wide); s.oy = .42 + tall * .7; s.ox = (1 - tall) * wide * .55;
+      s.elev = .06; s.zoom = k * .8;
+      s.scale = Math.max(2.35, 2.5 / wide); s.oy = -.45 + tall * 1.25; s.ox = (1 - tall) * wide * .42;
     } else {
       const k = clamp(y / H, 0, 1);
-      s.elev = .15 + k * .55; s.zoom = k * 1.2 + s.glory * .35;
-      s.scale = Math.max(3.65, 3.05 / wide); s.oy = .06 + tall * 1.34; s.ox = (1 - tall) * wide * .44;
+      s.elev = .10 + k * .25; s.zoom = k * 1.2 + s.glory * .25;
+      s.scale = Math.max(3.55, 3.05 / wide); s.oy = -.05 + tall * 1.5; s.ox = (1 - tall) * wide * .45;
     }
     const e = s.glory * s.glory * (3 - 2 * s.glory);
-    jewel.draw({ ...s, glory: e });
+    jewel.draw(shown = { ...s, glory: e });
     if (!calm) queue();
   };
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(frame); } };
@@ -90,10 +94,13 @@ else {
   addEventListener('scroll', queue, { passive: true });
   addEventListener('resize', resize);
   canvas.addEventListener('webglcontextlost', () => { canvas.hidden = true; });
-  // ask the GPU how long one frame really takes, then pick a size it can hold
   resize();
-  const cost = jewel.time({ ...s, scale: 3.5, oy: .1, rise: 9 });
-  if (cost > 7) { quality = Math.max(cost > 25 ? .5 : .8, Math.min(quality, canvas.width / innerWidth) * Math.sqrt(7 / cost)); resize(); }
+  // once the sculpture is here, ask the GPU how long a frame really takes and pick a size it can hold
+  jewel.ready.then(() => {
+    const cost = jewel.time({ ...s, rise: 9 });
+    if (cost > 9) { quality = Math.max(.7, Math.min(quality, canvas.width / innerWidth) * Math.sqrt(9 / cost)); resize(); }
+    queue();
+  }).catch(() => { canvas.hidden = true; root.classList.replace('gl', 'nogl'); });
 }
 
 /* ---------- the lights: the whole site turns from black to white, on a low chord ---------- */

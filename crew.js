@@ -74,9 +74,9 @@ export function hire({ special }) {
     if (j.phase === 1) {
       k = Math.min(1, t / 380); k = 1 - (1 - k) ** 3;
       a.x = a.tx = L + W * k; a.y = a.ty = T + H * k; a.vx = a.vy = 0;
-      if (t > 420) {
+      if (t > 420 && (!j.sp?.wait?.() || t > 9000)) {
         j.phase = 2; j.t = now;
-        if (j.sp) j.dur = j.el.dataset.b === 'crown' ? 1500 : 800;
+        if (j.sp) j.dur = j.el.dataset.b === 'lion' ? 1700 : 800;
         else if (j.el.dataset.b === 'box') { j.dur = 420; j.el.classList.add('built'); }
         else { type(j); j.el.classList.add('typing'); }
       }

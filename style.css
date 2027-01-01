@@ -17,14 +17,15 @@ h2 em{display:block;font-style:normal;color:var(--dim)}
 a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--fg);outline-offset:4px}
 .skip{position:fixed;left:12px;top:-80px;z-index:60;background:#fff;color:#000;padding:10px 16px}.skip:focus{top:12px}
-#crown{position:fixed;inset:0;width:100%;height:100%;z-index:-1;display:block}
+#lion[hidden]{display:none!important}
+#lion{position:fixed;inset:0;width:100%;height:100%;z-index:-1;display:block}
 section,footer{position:relative}
 .work,.court,.realm{background:var(--bg);transition:background .5s,color .5s}
 
 /* before an agent gets to it */
 .live [data-b]:not(.built):not(.typing){opacity:0}
 .live [data-b=box]{transition:opacity .35s}
-.live [data-b=word],.live [data-b=crown]{opacity:1!important}
+.live [data-b=word],.live [data-b=lion]{opacity:1!important}
 
 header{position:fixed;inset:14px 0 auto;z-index:30;display:flex;justify-content:center;pointer-events:none}
 nav{pointer-events:auto;display:flex;align-items:center;gap:clamp(12px,2vw,26px);background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:0 24px 0 8px;font-size:15px;transition:background .5s,border-color .5s}
@@ -35,7 +36,7 @@ nav .mark{font:400 27px/30px "Pinyon Script",cursive;width:32px;height:32px;padd
 .word{position:absolute;left:0;right:0;top:max(64px,7vh);text-align:center;white-space:nowrap;font-size:min(23.6vw,54vh);line-height:1.12;color:var(--fg)}
 .gl .word{color:transparent}
 .nogl .word{display:none}.nogl body.glory::before{filter:invert(1)}
-.stage{position:absolute;left:43%;width:41%;top:25%;bottom:24%}
+.stage{position:absolute;left:47%;width:34%;top:11%;bottom:11%}
 .who{position:absolute;left:var(--gut);bottom:max(84px,10vh);width:min(37vw,520px)}
 .hello{font:400 clamp(38px,3.5vw,54px)/1 "Pinyon Script",cursive;width:fit-content;padding-right:.3em}
 h1{font-size:min(8.3vw,20vh);line-height:1.12;width:fit-content;white-space:nowrap;margin-left:-.02em}
@@ -122,7 +123,7 @@ footer h2{font-size:clamp(60px,11.4vw,180px)}footer h2 em{color:var(--mut)}foote
 }
 @media(max-width:700px),(max-aspect-ratio:1/1){
   .hero{min-height:720px}
-  .stage{left:6%;width:88%;top:13%;bottom:52%}
+  .stage{left:17%;width:66%;top:10%;bottom:50%}
   .who{width:auto;right:var(--gut);bottom:148px}
   h1{font-size:min(20.5vw,15vh)}.bio{margin-bottom:16px}
   .stats{left:var(--gut);bottom:74px;display:flex;justify-content:space-between;text-align:left}.stats dd{font-size:30px}.stats dt{font-size:13px}
