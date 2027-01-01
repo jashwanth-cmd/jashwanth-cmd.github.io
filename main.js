@@ -27,7 +27,7 @@ else {
   };
   // letter the title onto a canvas, exactly where the page lays it out
   const word = $('word'), sheet = document.createElement('canvas'), pen = sheet.getContext('2d');
-  let shown = null, letters = 99, band = [1, 0];
+  let best = 0, calmFor = 0, drops = 0, shown = null, letters = 99, band = [1, 0];
   const paint = () => {
     const W = innerWidth, H = innerHeight, q = Math.min(1, 2048 / Math.max(W, H)), cs = getComputedStyle(word);
     const r = word.getBoundingClientRect(), size = parseFloat(cs.fontSize), text = word.textContent.toUpperCase();
@@ -62,8 +62,12 @@ else {
     if (!onstage) return;                  // hidden behind a section: rest the GPU
 
     // sustained dropped frames: trade a little sharpness. Long gaps are a throttled tab, not a slow GPU.
-    if (gap > 24 && gap < 90) { if (++slow > 24 && quality > .6) { quality = Math.max(.6, quality * .85); slow = 0; return resize(); } }
-    else if (gap <= 24) slow = Math.max(0, slow - .25);
+    if (gap > 24 && gap < 90) { if (++slow > 24 && quality > .75) { best = quality; quality = Math.max(.75, quality * .85); slow = 0; calmFor = 0; drops++; return resize(); } }
+    else if (gap <= 24) {
+      slow = Math.max(0, slow - .25);
+      // a passing hiccup: after 5 smooth seconds, step back up (but stop trying if it keeps failing)
+      if (quality < best && drops < 4 && ++calmFor > 300) { quality = best; calmFor = 0; return resize(); }
+    }
     if (!calm) {
       s.time += dt;
       if (now - moved > 4000) { gx = Math.sin(s.time * .35) * .6; gy = Math.sin(s.time * .27) * .3; }
