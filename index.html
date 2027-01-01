@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Jashwanth, the villain</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Every story needs a villain. This one writes code. The portfolio of Jashwanth, builder of MetrologyAI.">
+<meta name="theme-color" content="#080304">
+<meta property="og:title" content="Jashwanth, the villain">
+<meta property="og:description" content="Every story needs a villain. This one writes code.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jashwanth-cmd.github.io/">
+<meta property="og:image" content="https://jashwanth-cmd.github.io/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/GG.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#scheme">Skip to the work</a>
+<canvas id="villain" role="img" aria-label="A horned villain with burning eyes in front of a blood moon. His gaze follows your cursor."></canvas>
+
+<header>
+  <a class="mark" href="#top">Jashwanth</a>
+  <nav>
+    <a href="#scheme">Scheme</a>
+    <a href="#arsenal">Arsenal</a>
+    <a href="#ledger">Ledger</a>
+    <a href="https://github.com/jashwanth-cmd">GitHub</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <h1>Jashwanth</h1>
+    <div class="sub">
+      <p>Every story needs a villain.<br>This one writes code.</p>
+      <button id="wake" type="button"><span>Hold to wake him</span></button>
+    </div>
+  </section>
+
+  <section class="scheme" id="scheme">
+    <div class="wrap intro">
+      <h2>I taught a machine to catch liars.</h2>
+      <p>MetrologyAI reads the label on a packaged product and holds it against India's Legal Metrology rules. Price, quantity, date, maker, origin. Whatever the packaging leaves out, it finds.</p>
+    </div>
+    <div class="wrap chamber">
+      <div class="suspects" id="suspects" role="group" aria-label="Choose a product to interrogate"></div>
+      <div class="stage">
+        <div class="pack" id="pack"></div>
+      </div>
+      <div class="verdict" id="verdict" aria-live="polite"></div>
+    </div>
+    <p class="wrap note">Six demo samples that ship with the project, with the confidence scores recorded there. The brands are fictional.</p>
+    <ol class="wrap steps">
+      <li><h3>Look</h3><p>OpenCV measures blur and contrast, so a bad photo is never trusted.</p></li>
+      <li><h3>Read</h3><p>Gemini pulls each declaration off the package.</p></li>
+      <li><h3>Judge</h3><p>A rule engine checks every one, then compares the box price with the online listing.</p></li>
+      <li><h3>Sentence</h3><p>An inspection report comes out as a PDF.</p></li>
+    </ol>
+    <p class="wrap"><a class="cta" href="https://github.com/jashwanth-cmd/SIH-26034">Read the source on GitHub</a></p>
+  </section>
+
+  <section class="arsenal" id="arsenal">
+    <div class="wrap"><h2>The arsenal</h2></div>
+    <ul>
+      <li><b>TypeScript</b><span>Every screen is typed. Nothing slips past.</span></li>
+      <li><b>React</b><span>The face: 14 pages, from scanner to officer review.</span></li>
+      <li><b>Python</b><span>The voice behind every verdict.</span></li>
+      <li><b>FastAPI</b><span>The spine: eight API modules.</span></li>
+      <li><b>Gemini</b><span>The eyes. Reads labels straight from photos.</span></li>
+      <li><b>OpenCV</b><span>Knows when a photo is hiding something.</span></li>
+      <li><b>SQLAlchemy</b><span>The memory. It forgets no violation.</span></li>
+      <li><b>Docker</b><span>The vessel that carries all of it.</span></li>
+    </ul>
+  </section>
+
+  <section class="ledger" id="ledger">
+    <div class="wrap">
+      <h2>The ledger</h2>
+      <p>Every public repository, read live from GitHub. When a new one is unleashed, it appears here on its own.</p>
+      <div id="repos">
+        <a class="repo" href="https://github.com/jashwanth-cmd/SIH-26034"><b>SIH-26034</b><span>MetrologyAI: packaging compliance, judged by machine.</span><i>TypeScript</i></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div>
+    <h2>Leave if you like.<br>He has already seen you.</h2>
+    <a class="cta" href="https://github.com/jashwanth-cmd">Follow him on GitHub</a>
+  </div>
+</footer>
+<script type="module" src="main.js"></script>
+</body>
+</html>
