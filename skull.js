@@ -155,10 +155,10 @@ export function unveil(canvas) {
       common(mesh, s); 
       gl.bindVertexArray(vao); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
       const go = () => gl.drawElements(gl.TRIANGLES, COUNT, gl.UNSIGNED_SHORT, 0);
-      // its reflection in the floor: depth first, so the faded layers never show through each other
+      // its reflection in the floor, near side only, so the faded layers never show through each other
       gl.uniform1f(mesh.u.uMirror, 1); gl.clear(gl.DEPTH_BUFFER_BIT);
-      gl.colorMask(false, false, false, false); go(); gl.colorMask(true, true, true, true);
-      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); go(); gl.disable(gl.BLEND);
+      gl.enable(gl.CULL_FACE); gl.cullFace(gl.FRONT);            // a mirror flips every triangle
+      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); go(); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
       gl.uniform1f(mesh.u.uMirror, 0); gl.clear(gl.DEPTH_BUFFER_BIT); go();
       gl.bindVertexArray(null);
     },

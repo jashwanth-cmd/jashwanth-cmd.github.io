@@ -103,7 +103,7 @@ else {
   // once the skull is here, ask the GPU how long a frame really takes and pick a size it can hold
   jewel.ready.then(() => {
     const cost = jewel.time({ ...s, rise: 9 });
-    if (cost > 9) { quality = Math.max(.7, Math.min(quality, canvas.width / innerWidth) * Math.sqrt(9 / cost)); resize(); }
+    if (cost > 14) { quality = Math.max(.7, Math.min(quality, canvas.width / innerWidth) * Math.sqrt(14 / cost)); resize(); }
     queue();
   }).catch(() => { canvas.hidden = true; root.classList.replace('gl', 'nogl'); });
 }
