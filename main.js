@@ -1,4 +1,5 @@
 import { unveil } from './crown.js';
+import { hire } from './crew.js';
 
 const $ = (id) => document.getElementById(id);
 const root = document.documentElement;
@@ -9,17 +10,39 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const canvas = $('crown');
 const jewel = unveil(canvas);
 const light = $('light');
-let holding = false, until = 0, redraw = () => {};
+let lit = false, onstage = true, redraw = () => {};
+const special = {};
+root.classList.add(jewel ? 'gl' : 'nogl');
 
 if (!jewel) canvas.hidden = true;
 else {
-  const s = { x: 0, y: 0, glory: 0, zoom: 0, time: 3, scale: 3.6, elev: .16, spin: .2, ox: 0, oy: 0 };
+  const s = { x: 0, y: 0, glory: 0, zoom: 0, time: 3, scale: 3.5, elev: .16, spin: .2, ox: 0, oy: 0, rise: 9, title: [0, 1, 0] };
   let gx = 0, gy = 0, moved = -1e9, quality = Math.min(1.4, Math.max(1.1, devicePixelRatio || 1)), last = 0, slow = 0, queued = false;
   const resize = () => {
     const w = innerWidth, h = innerHeight, q = Math.min(quality, Math.sqrt(1.15e6 / (w * h)));
     jewel.size(w * q, h * q);
-    queue();
+    paint(); queue();
   };
+  // letter the title onto a canvas, exactly where the page lays it out
+  const word = $('word'), sheet = document.createElement('canvas'), pen = sheet.getContext('2d');
+  let letters = 99, band = [1, 0];
+  const paint = () => {
+    const W = innerWidth, H = innerHeight, q = Math.min(1, 2048 / Math.max(W, H)), cs = getComputedStyle(word);
+    const r = word.getBoundingClientRect(), size = parseFloat(cs.fontSize), text = word.textContent.toUpperCase();
+    sheet.width = W * q; sheet.height = H * q;
+    pen.fillStyle = '#000'; pen.fillRect(0, 0, sheet.width, sheet.height);
+    pen.fillStyle = '#fff'; pen.font = `${size * q}px Anton, Impact, sans-serif`; pen.textBaseline = 'alphabetic';
+    const m = pen.measureText(text), x = (W * q - m.width) / 2, top = r.top + scrollY, base = (top + r.height / 2) * q + m.actualBoundingBoxAscent / 2;
+    pen.fillText(text.slice(0, letters), x, base);
+    band = [1 - (base - m.actualBoundingBoxAscent * .55) / sheet.height, 1 - (base + m.actualBoundingBoxAscent * .12) / sheet.height];
+    jewel.title(sheet);
+  };
+  document.fonts.load('40px Anton').then(() => { paint(); queue(); });
+  if (root.classList.contains('live')) {
+    letters = 0; s.rise = -1;
+    special.word = (p) => { const n = Math.round(p * 9); if (n !== letters) { letters = n; paint(); queue(); } };
+    special.crown = (p) => { s.rise = p >= 1 ? 9 : -.1 + p * 1.75; queue(); };
+  }
   addEventListener('pointermove', (e) => {
     gx = clamp(e.clientX / innerWidth * 2 - 1, -1, 1);
     gy = clamp(1 - e.clientY / innerHeight * 2, -1, 1);
@@ -32,8 +55,8 @@ else {
     last = now;
     const H = innerHeight, y = scrollY, end = root.scrollHeight - H;
     const top = y < H, foot = y > end - H;
-    if (!top && !foot) return;             // hidden behind a section: rest the GPU
-    const lit = holding || now < until;
+    onstage = top || foot;
+    if (!onstage) return;                  // hidden behind a section: rest the GPU
 
     // sustained dropped frames: trade a little sharpness. Long gaps are a throttled tab, not a slow GPU.
     if (gap > 24 && gap < 90) { if (++slow > 24 && quality > .6) { quality = Math.max(.6, quality * .85); slow = 0; return resize(); } }
@@ -46,22 +69,21 @@ else {
       s.x += (gx - s.x) * k; s.y += (gy - s.y) * k;
     }
     s.glory = calm ? +lit : clamp(s.glory + (lit ? dt / .9 : -dt / 1.1), 0, 1);
-    light.style.setProperty('--glory', s.glory);
-    document.body.classList.toggle('glory', top && s.glory > .42);
 
     const wide = innerWidth / H, tall = clamp((1.3 - wide) / .7, 0, 1);
+    s.title = foot ? [2, 1, 0] : [y / H, band[0], band[1]];
     if (foot) {
       const k = clamp((y - (end - H)) / H, 0, 1);
       s.elev = .20 - k * .215; s.zoom = k * .8;
-      s.scale = Math.max(3.1, 3.0 / wide); s.oy = .30 + tall * .7;
+      s.scale = Math.max(3.3, 3.0 / wide); s.oy = .42 + tall * .7; s.ox = (1 - tall) * wide * .55;
     } else {
       const k = clamp(y / H, 0, 1);
       s.elev = .15 + k * .55; s.zoom = k * 1.2 + s.glory * .35;
-      s.scale = Math.max(3.7, 3.05 / wide); s.oy = .62 + tall * .35;
+      s.scale = Math.max(3.65, 3.05 / wide); s.oy = .06 + tall * 1.34; s.ox = (1 - tall) * wide * .44;
     }
     const e = s.glory * s.glory * (3 - 2 * s.glory);
     jewel.draw({ ...s, glory: e });
-    if (!calm || now < until) queue();
+    if (!calm) queue();
   };
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(frame); } };
   redraw = queue;
@@ -70,13 +92,13 @@ else {
   canvas.addEventListener('webglcontextlost', () => { canvas.hidden = true; });
   // ask the GPU how long one frame really takes, then pick a size it can hold
   resize();
-  const cost = jewel.time({ ...s, scale: 3.7, oy: .62 });
+  const cost = jewel.time({ ...s, scale: 3.5, oy: .1, rise: 9 });
   if (cost > 7) { quality = Math.max(cost > 25 ? .5 : .8, Math.min(quality, canvas.width / innerWidth) * Math.sqrt(7 / cost)); resize(); }
 }
 
-/* ---------- a low chord swells with the light; silent until you press ---------- */
+/* ---------- the lights: the whole site turns from black to white, on a low chord ---------- */
 let organ;
-function chord(on) {
+function chord() {
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return;
   if (!organ) {
@@ -93,25 +115,18 @@ function chord(on) {
   const { c, out } = organ, t = c.currentTime;
   c.resume();
   out.gain.cancelScheduledValues(t); out.gain.setValueAtTime(out.gain.value, t);
-  out.gain.linearRampToValueAtTime(on ? .22 : 0, t + (on ? 1.2 : 1.4));
+  out.gain.linearRampToValueAtTime(.2, t + .7); out.gain.linearRampToValueAtTime(0, t + 2.8);
 }
-let quiet;
-const raise = () => {
-  if (holding) return;
-  holding = true; until = performance.now() + 1700;
-  clearTimeout(quiet); chord(true); redraw();
+light.onclick = () => {
+  lit = !lit;
+  light.setAttribute('aria-pressed', lit); light.textContent = lit ? 'Lights off' : 'Lights on';
+  if (lit) chord();
+  setTimeout(() => {
+    document.body.classList.toggle('glory', lit);
+    document.querySelector('meta[name=theme-color]').content = lit ? '#ffffff' : '#000000';
+  }, jewel && !calm && onstage ? 380 : 0);
+  redraw();
 };
-const lower = () => {
-  if (!holding) return;
-  holding = false;
-  quiet = setTimeout(() => { chord(false); redraw(); }, Math.max(0, until - performance.now()));
-};
-light.addEventListener('pointerdown', (e) => { if (e.button) return; try { light.setPointerCapture(e.pointerId); } catch {} raise(); });
-for (const e of ['pointerup', 'pointercancel', 'blur']) light.addEventListener(e, lower);
-light.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); raise(); } });
-light.addEventListener('keyup', lower);
-light.addEventListener('click', (e) => { if (!e.detail) { raise(); lower(); } });   // assistive tech
-light.addEventListener('contextmenu', (e) => e.preventDefault());
 
 /* ---------- the judgement: demo samples from backend/app/services/ai_engine.py ---------- */
 const F = 'FOUND', U = 'UNCERTAIN', M = 'MISSING';
@@ -141,13 +156,13 @@ function hear(i) {
   });
   const beam = el('div', null, 'beam');
   pack.replaceChildren(el('h3', name), dl, beam);
-  verdict.className = 'verdict wait';
+  verdict.classList.add('wait');
   verdict.replaceChildren(el('h3', 'Hearing'));
 
   const judge = () => {
     if (run !== scan) return;
     rows.forEach((r) => r.classList.add('seen'));
-    verdict.className = 'verdict';
+    verdict.classList.remove('wait');
     const list = el('ul');
     crimes.forEach((c) => list.append(el('li', c)));
     verdict.replaceChildren(el('h3', crimes.length ? 'Guilty' : 'Pardoned'), crimes.length ? list : el('p', 'Every declaration is there. It may pass.'));
@@ -188,3 +203,12 @@ fetch(`https://api.github.com/users/${ME}/repos?per_page=100&sort=pushed`)
     }));
   })
   .catch(() => {});   // the entry already in the page stays
+
+/* ---------- the reel and the crew ---------- */
+if (!calm) $('reel').append(...[...$('reel').children].map((n) => n.cloneNode(true)));
+if (root.classList.contains('live')) {
+  window.hired = true;
+  const crew = hire({ special });
+  const b = $('crew');
+  b.onclick = () => { const on = crew.toggle(); b.setAttribute('aria-pressed', on); b.lastChild.textContent = on ? "Agents live" : "Agents off"; };
+} else $('crew').hidden = true;

@@ -4,90 +4,108 @@
 <meta charset="utf-8">
 <title>Jashwanth</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="The portfolio of Jashwanth, builder of MetrologyAI. Software, held to a royal standard.">
+<meta name="description" content="The portfolio of Jashwanth, builder of MetrologyAI. Watch it get built in front of you.">
 <meta name="theme-color" content="#000000">
 <meta property="og:title" content="Jashwanth">
-<meta property="og:description" content="Software, held to a royal standard.">
+<meta property="og:description" content="A portfolio that builds itself in front of you.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://jashwanth-cmd.github.io/">
 <meta property="og:image" content="https://jashwanth-cmd.github.io/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/bodoni.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver'in window){document.documentElement.classList.add('live');setTimeout(()=>window.hired||document.documentElement.classList.remove('live'),5000)}</script>
 </head>
 <body>
 <a class="skip" href="#work">Skip to the work</a>
-<canvas id="crown" role="img" aria-label="A black metal crown set with diamonds and pearls, turning slowly on a mirrored floor. The light follows your cursor."></canvas>
+<canvas id="crown" role="img" aria-label="A black metal crown set with diamonds and pearls, turning slowly on a mirrored floor."></canvas>
 
 <header>
-  <a class="mark" href="#top" aria-label="Jashwanth, home">J</a>
-  <nav>
+  <nav aria-label="Main">
+    <a class="mark" href="#top" aria-label="Jashwanth, home">J</a>
     <a href="#work">Work</a>
     <a href="#court">Court</a>
     <a href="#realm">Realm</a>
-    <a href="https://github.com/jashwanth-cmd">GitHub</a>
+    <a href="#contact">Contact</a>
   </nav>
 </header>
 
-<main id="top">
-  <section class="hero">
-    <h1>Jashwanth</h1>
-    <div class="sub">
-      <p>Software, held to a royal standard.</p>
-      <button id="light" type="button"><span>Hold for light</span></button>
+<main>
+  <section class="hero" id="top">
+    <p class="word" id="word" data-b="word" data-n="Title">Portfolio</p>
+    <div class="stage" id="stage" data-b="crown" data-n="Crown" aria-hidden="true"></div>
+    <div class="who">
+      <p class="hello" data-b data-n="Text">Hello, I’m</p>
+      <h1 data-b data-n="Name">Jashwanth</h1>
+      <p class="role" data-b data-n="Role">Software &amp; AI builder</p>
+      <p class="bio" data-b data-n="Paragraph">I built MetrologyAI, which reads the label on a packaged product and finds what it is hiding. Python, TypeScript and a strict rule engine.</p>
+      <p class="go" data-b="box" data-n="Button"><a class="cta" href="#work">See it judge</a></p>
     </div>
+    <dl class="stats">
+      <div data-b data-n="Stat"><dt>screens</dt><dd>14</dd></div>
+      <div data-b data-n="Stat"><dt>API modules</dt><dd>08</dd></div>
+      <div data-b data-n="Stat"><dt>test subjects</dt><dd>06</dd></div>
+    </dl>
   </section>
 
   <section class="work" id="work">
     <div class="intro">
-      <h2>No label lies to the crown.</h2>
-      <p>MetrologyAI reads the label on a packaged product and holds it against India's Legal Metrology rules. Price, quantity, date, maker, origin. Whatever the packaging leaves out, it finds.</p>
+      <h2 data-b data-n="Heading">No label lies <em>to the crown.</em></h2>
+      <p data-b data-n="Paragraph">MetrologyAI holds every package against India's Legal Metrology rules. Price, quantity, date, maker, origin. Pick a product and watch it stand trial.</p>
     </div>
     <div class="chamber">
-      <div class="petitioners" id="petitioners" role="group" aria-label="Choose a product to judge"></div>
-      <div class="pack" id="pack"></div>
-      <div class="verdict" id="verdict" aria-live="polite"></div>
+      <div class="petitioners" id="petitioners" role="group" aria-label="Choose a product to judge" data-b="box" data-n="List"></div>
+      <div class="pack" id="pack" data-b="box" data-n="Packet"></div>
+      <div class="verdict" id="verdict" aria-live="polite" data-b="box" data-n="Verdict"></div>
     </div>
     <p class="note">Six demo samples that ship with the project, with the confidence scores recorded there. The brands are fictional.</p>
     <ol class="steps">
-      <li><h3>Look</h3><p>OpenCV measures blur and contrast, so a bad photo is never trusted.</p></li>
-      <li><h3>Read</h3><p>Gemini pulls each declaration off the package.</p></li>
-      <li><h3>Judge</h3><p>A rule engine checks every one, then compares the box price with the online listing.</p></li>
-      <li><h3>Decree</h3><p>An inspection report comes out as a PDF.</p></li>
+      <li data-b="box" data-n="Card"><b>01</b><h3>Look</h3><p>A blurry photo is never trusted. Blur and contrast are measured before anything is read.</p><span>OpenCV</span></li>
+      <li data-b="box" data-n="Card"><b>02</b><h3>Read</h3><p>Every declaration is pulled off the package, with a confidence score for each one.</p><span>Gemini, FastAPI</span></li>
+      <li data-b="box" data-n="Card"><b>03</b><h3>Judge</h3><p>A rule engine checks each one, then compares the box price with the online listing.</p><span>Python, SQLAlchemy</span></li>
+      <li data-b="box" data-n="Card"><b>04</b><h3>Decree</h3><p>The verdict leaves as a PDF inspection report, ready for an officer.</p><span>ReportLab, React</span></li>
     </ol>
-    <a class="cta" href="https://github.com/jashwanth-cmd/SIH-26034">Read the source on GitHub</a>
   </section>
 
   <section class="court" id="court">
-    <h2>The court</h2>
-    <ul>
-      <li><b>TypeScript</b><span>The law. Every screen is typed.</span></li>
-      <li><b>React</b><span>The herald. 14 pages, from scanner to officer review.</span></li>
-      <li><b>Python</b><span>The voice behind every verdict.</span></li>
-      <li><b>FastAPI</b><span>The messenger. Eight API modules.</span></li>
-      <li><b>Gemini</b><span>The eyes. Reads labels straight from photos.</span></li>
-      <li><b>OpenCV</b><span>The jeweller. Judges a photo before trusting it.</span></li>
-      <li><b>SQLAlchemy</b><span>The archivist. It forgets nothing.</span></li>
-      <li><b>Docker</b><span>The carriage that bears all of it.</span></li>
-    </ul>
+    <div class="reel" aria-hidden="true"><div id="reel"><span>TypeScript</span><span>React</span><span>Python</span><span>FastAPI</span><span>Gemini</span><span>OpenCV</span><span>SQLAlchemy</span><span>ReportLab</span><span>Docker</span></div></div>
+    <h2 data-b data-n="Heading">Small crew. <em>Royal court.</em></h2>
+    <div class="table">
+      <ul>
+        <li data-b data-n="Row"><b>TypeScript</b><span>The law. Every screen is typed.</span></li>
+        <li data-b data-n="Row"><b>React</b><span>The herald. 14 pages, from scanner to officer review.</span></li>
+        <li data-b data-n="Row"><b>Python</b><span>The voice behind every verdict.</span></li>
+        <li data-b data-n="Row"><b>FastAPI</b><span>The messenger. Eight API modules.</span></li>
+        <li data-b data-n="Row"><b>Gemini</b><span>The eyes. Reads labels straight from photos.</span></li>
+        <li data-b data-n="Row"><b>OpenCV</b><span>The jeweller. Inspects a photo before trusting it.</span></li>
+        <li data-b data-n="Row"><b>SQLAlchemy</b><span>The archivist. It forgets nothing.</span></li>
+        <li data-b data-n="Row"><b>Docker</b><span>The carriage that bears all of it.</span></li>
+      </ul>
+      <a class="poster" href="https://github.com/jashwanth-cmd/SIH-26034" data-b="box" data-n="Poster"><strong>Do not take my word for it. Read the source.</strong><span>SIH-26034 on GitHub</span></a>
+    </div>
   </section>
 
   <section class="realm" id="realm">
     <div class="intro">
-      <h2>The realm</h2>
-      <p>Every public repository, read live from GitHub. When a new one is founded, it appears here on its own.</p>
+      <h2 data-b data-n="Heading">The realm <em>keeps growing.</em></h2>
+      <p data-b data-n="Paragraph">Every public repository, read live from GitHub. When a new one is founded, it appears here on its own.</p>
     </div>
-    <div id="repos">
+    <div id="repos" data-b="box" data-n="Repositories">
       <a class="repo" href="https://github.com/jashwanth-cmd/SIH-26034"><b>SIH-26034</b><span>MetrologyAI: packaging compliance, judged by machine.</span><i>TypeScript</i></a>
     </div>
   </section>
 </main>
 
-<footer>
-  <h2>You may rise.</h2>
-  <a class="cta" href="https://github.com/jashwanth-cmd">Follow on GitHub</a>
+<footer id="contact">
+  <h2 data-b data-n="Heading">Let’s build <em>together.</em></h2>
+  <p data-b="box" data-n="Button"><a class="cta" href="https://github.com/jashwanth-cmd">Find me on GitHub</a></p>
 </footer>
+
+<div class="dock" role="group" aria-label="Page controls">
+  <button id="crew" type="button" aria-pressed="true"><i></i><span>Agents live</span></button>
+  <button id="light" type="button" aria-pressed="false">Lights on</button>
+</div>
 <script type="module" src="main.js"></script>
 </body>
 </html>

@@ -2,6 +2,7 @@
 // live, in one WebGL fragment shader. No model files, no textures, no libraries.
 const FRAG = `
 precision highp float;
+uniform sampler2D uWord; uniform vec3 uTitle; uniform float uRise;
 uniform vec2 uRes, uLook, uOff;
 uniform float uTime, uGlory, uZoom, uScale, uElev, uSpin;
 #define PI 3.14159265
@@ -139,14 +140,22 @@ void main(){
     vec3 rr=reflect(rd,vec3(0,1,0)); rr.xz+=(noise(p.xz*38.)-.5)*.010; rr=normalize(rr);
     if(r<2.6){
       vec2 h=march(p,rr,.012,3.4,40);
-      if(h.x>0.){ vec3 hp=p+rr*h.x; float k=mix(.42,.20,uGlory)*exp(-max(hp.y,0.)*2.)*smoothstep(1.15,.35,hp.y); fl=mix(fl,surface(hp,rr,h.y,0.),k+.10*(1.-uGlory)); }
+      if(h.x>0.&&p.y+rr.y*h.x<uRise){ vec3 hp=p+rr*h.x; float k=mix(.42,.20,uGlory)*exp(-max(hp.y,0.)*2.)*smoothstep(1.15,.35,hp.y); fl=mix(fl,surface(hp,rr,h.y,0.),k+.10*(1.-uGlory)); }
     }
     c=mix(room,fl,exp(-max(tf-D,0.)*.11));
   }
+  // the title hangs in the room behind the crown, fading toward the floor. uTitle: scroll, top, bottom
+  vec2 wp=gl_FragCoord.xy/uRes; wp.y-=uTitle.x;
+  float ink=texture2D(uWord,clamp(wp,0.,1.)).r*step(wp.y,1.)*step(0.,wp.y)*smoothstep(uTitle.z,uTitle.y,wp.y);
+  c=mix(c,mix(1.25,.0,uGlory),ink);
   float b=dot(ro-tg,rd), q=b*b-dot(ro-tg,ro-tg)+3.1;
   if(q>0.){
     vec2 h=march(ro,rd,max(.05,-b-sqrt(q)),-b+sqrt(q),80);
-    if(h.x>0.&&(tf<0.||h.x<tf)) c=surface(ro+rd*h.x,rd,h.y,1.);
+    if(h.x>0.&&(tf<0.||h.x<tf)){
+      float y=ro.y+rd.y*h.x;
+      if(y<uRise) c=surface(ro+rd*h.x,rd,h.y,1.);
+      if(uRise<3.) c+=(y<uRise?1.:0.)*smoothstep(.035,.0,uRise-y)*mix(2.,-2.,uGlory);   // the edge being built
+    }
   }
   // dust turning in the light
   for(int i=0;i<3;i++){
@@ -180,9 +189,17 @@ export function unveil(canvas) {
   gl.bindAttribLocation(prog, 0, 'p');
   gl.vertexAttribPointer(gl.getAttribLocation(prog, 'p'), 2, gl.FLOAT, false, 0, 0);
   const u = {};
-  for (const n of ['uRes', 'uLook', 'uOff', 'uTime', 'uGlory', 'uZoom', 'uScale', 'uElev', 'uSpin']) u[n] = gl.getUniformLocation(prog, n);
+  for (const n of ['uRes', 'uLook', 'uOff', 'uTime', 'uGlory', 'uZoom', 'uScale', 'uElev', 'uSpin', 'uTitle', 'uRise']) u[n] = gl.getUniformLocation(prog, n);
+
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, 1, 1, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, new Uint8Array([0]));
 
   const api = {
+    // white lettering on a black canvas the shape of the screen
+    title(source) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, source); },
     size(w, h) { canvas.width = Math.max(2, w | 0); canvas.height = Math.max(2, h | 0); },
     draw(s) {
       gl.viewport(0, 0, canvas.width, canvas.height);
@@ -195,6 +212,8 @@ export function unveil(canvas) {
       gl.uniform1f(u.uScale, s.scale);
       gl.uniform1f(u.uElev, s.elev);
       gl.uniform1f(u.uSpin, s.spin);
+      gl.uniform3f(u.uTitle, ...(s.title || [0, 1, 0]));
+      gl.uniform1f(u.uRise, s.rise ?? 9);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
     // milliseconds per frame, measured by waiting for the pixels
